@@ -64,6 +64,15 @@ def has_og_role_evidence(title, description):
             return True
     return False
 
+
+def has_loose_og_mention(description):
+    """O&G mentioned anywhere, unless the role itself names another specialty."""
+    if not SPECIALTY.search(description):
+        return False
+    role_lines = [field.group(1) for field in SPECIALTY_FIELD.finditer(description)]
+    role_lines += [line for line in re.split(r"\n|;|(?<=[.!?])\s+", description) if ROLE_LINE.search(line)]
+    return not any(OTHER_SPECIALTY.search(line) and not SPECIALTY.search(line) for line in role_lines)
+
 NUMBERS = {
     "zero": 0, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5,
     "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10,
@@ -183,6 +192,8 @@ def assess_job(job, *, details_pending=False):
     if other_specialty and not SPECIALTY.search(title):
         return "rejected", f"different specialty from O&G: {other_specialty.group()}"
     if not DOCTOR_ROLE.search(title) and not GRADE.search(title):
+        if SPECIALTY.search(title):
+            return "review", "O&G title without an identified doctor role; check suitability"
         return "rejected", "not an identified doctor role"
 
     # An explicit title grade takes priority over mentions of colleagues in the body.
@@ -199,6 +210,8 @@ def assess_job(job, *, details_pending=False):
     if not has_og_role_evidence(title, description):
         if details_pending:
             return "review", "fetch description to confirm the role is in obstetrics/gynaecology"
+        if has_loose_og_mention(description):
+            return "review", "O&G mentioned in advert but not tied to this role; check specialty"
         return "rejected", "obstetrics/gynaecology specialty not confirmed for this role"
     # A range beginning at ST3 (ST3+, ST3–5, ST3–8) remains in scope.
     grade_reason = f"ST{min(grades)} entry level" if grades else "SHO/junior clinical fellow level"

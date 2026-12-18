@@ -233,20 +233,27 @@ class MedicalMatchingTests(unittest.TestCase):
         for detail in (
             "Our hospital provides obstetrics and gynaecology, cardiology and dental services.",
             "About us\nThe Trust has obstetrics and gynaecology services.",
-            "This post is in psychiatry.\nOur hospital has obstetrics and gynaecology services.",
         ):
             with self.subTest(detail=detail):
                 self.assertEqual(assess_job({
                     "title": "Trust Doctor ST3",
                     "description": detail + "\nEssential\nTwo years of experience",
-                })[0], "rejected")
+                })[0], "review")
+        self.assertEqual(assess_job({
+            "title": "Trust Doctor ST3",
+            "description": "This post is in psychiatry.\nOur hospital has obstetrics and gynaecology services.",
+        })[0], "rejected")
+        self.assertEqual(assess_job({"title": "Trust Doctor ST3", "description": "Cardiology team."})[0], "rejected")
+
+    def test_og_title_without_doctor_word_needs_review(self):
+        self.assertEqual(assess_job({"title": "Obstetrics and Gynaecology Fellowship"})[0], "review")
 
 
 class SearchPipelineTests(unittest.TestCase):
     def test_country_searches_have_no_city_or_seniority_restriction(self):
         links = scraper.make_search_links()
-        self.assertTrue(any("ST3" in link["title"] for link in links))
         self.assertTrue(any("gynecology" in link["title"] for link in links))
+        self.assertTrue(any("SHO" in link["title"] for link in links))
         for link in links:
             query = parse_qs(urlparse(link["url"]).query)
             self.assertEqual(query["geoId"], ["101165590"])

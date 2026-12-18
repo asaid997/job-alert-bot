@@ -13,11 +13,13 @@ SEARCHES = {
         "geo_id": "101165590",
         "region": "United Kingdom",
         "titles": [
-            "trust doctor obstetrics gynaecology",
-            "ST1 obstetrics gynaecology",
-            "ST2 obstetrics gynaecology",
-            "ST3 obstetrics gynaecology",
-            "ST3 gynecology",
+            "obstetrics gynaecology",
+            "obstetrics gynecology",
+            "O&G doctor",
+            "SHO obstetrics",
+            "clinical fellow obstetrics",
+            "locally employed doctor obstetrics",
+            "registrar obstetrics gynaecology",
         ],
     }
 }

@@ -19,8 +19,10 @@ within **0–5 years**. Both `gynaecology` and `gynecology` searches are include
   does not exclude that doctor.
 - Every reported job needs O&G evidence in its title or role description.
   Generic titles such as "Speciality Doctor" are checked by fetching the advert;
-  if the specialty cannot be confirmed, they are excluded. An employer name,
-  search keyword or general hospital list of services does not establish O&G.
+  if O&G is only mentioned elsewhere in the advert (e.g. a hospital list of
+  services), they go to manual checking; with no O&G mention, or a role line naming
+  another specialty, they are excluded. Titles naming O&G but no doctor role
+  also go to manual checking.
 - Senior clinical fellow, registrar and locally employed doctor roles with clear
   O&G evidence remain in alerts for review when their grade is unspecified.
   They are still checked against the same ST1–ST3 and 0–5 years criteria.
