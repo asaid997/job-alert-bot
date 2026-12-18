@@ -19,8 +19,8 @@ class MedicalMatchingTests(unittest.TestCase):
             ("Clinical Fellow ST3–5 Gynaecology", "matched"),
             ("Clinical Fellow ST3-ST8 Obstetrics", "matched"),
             ("Trust Doctor ST1-ST3 O&G", "matched"),
-            ("Clinical Fellow ST4+ Gynaecology", "rejected"),
-            ("Clinical Fellow ST4–ST6 Obstetrics", "rejected"),
+            ("Clinical Fellow ST4+ Gynaecology", "review"),
+            ("Clinical Fellow ST4–ST6 Obstetrics", "review"),
             ("Locum Consultant in Obstetrics", "rejected"),
             ("Specialist Grade Doctor in Gynaecology", "rejected"),
             ("Nurse Practitioner in Gynaecology", "rejected"),
@@ -82,7 +82,7 @@ class MedicalMatchingTests(unittest.TestCase):
         self.assertEqual(assess_job(job)[0], "matched")
         job["title"] = "Trust Doctor ST5 in O&G"
         job["description"] = "This post is supported by ST1 doctors.\nEssential\nTwo years of experience"
-        self.assertEqual(assess_job(job)[0], "rejected")
+        self.assertEqual(assess_job(job)[0], "review")
 
     def test_uncertain_and_unrelated_jobs(self):
         self.assertEqual(assess_job({"title": "Trust Doctor ST3 in O&G"})[0], "review")
@@ -124,13 +124,13 @@ class MedicalMatchingTests(unittest.TestCase):
         ):
             with self.subTest(requirement=requirement):
                 status, reason = assess_job({"title": title, "description": requirement})
-                self.assertEqual(status, "rejected")
+                self.assertEqual(status, "review")
                 self.assertIn("above ST3", reason)
         # Essential criteria still apply when a title advertises a lower grade.
         self.assertEqual(assess_job({
             "title": "Clinical Fellow ST3 O&G",
             "description": "Essential\nSatisfactory ST5 ARCP by commencement of post",
-        })[0], "rejected")
+        })[0], "review")
 
     def test_senior_og_roles_with_unclear_grade_are_reviewed(self):
         title = "Senior Clinical Fellow in Gynaecological Oncology"
@@ -155,14 +155,15 @@ class MedicalMatchingTests(unittest.TestCase):
             **generic, "description": "Specialty: Obstetrics and Gynaecology",
         })[0], "review")
 
-    def test_senior_og_roles_still_respect_grade_and_experience_limits(self):
+    def test_over_target_grade_or_experience_goes_to_review(self):
         for job in (
             {"title": "Senior Clinical Fellow ST4 in O&G"},
             {"title": "Senior Locally Employed Doctor in O&G", "description": "Grade: ST5"},
             {"title": "Senior Clinical Fellow in O&G", "description": "Essential\nSix years of clinical experience"},
         ):
             with self.subTest(job=job):
-                self.assertEqual(assess_job(job)[0], "rejected")
+                self.assertEqual(assess_job(job)[0], "review")
+        self.assertEqual(assess_job({"title": "Clinical Fellow ST5 in Cardiology"})[0], "rejected")
 
     def test_anaesthesia_roles_are_excluded_even_with_obstetric_duties(self):
         for title in (
@@ -307,7 +308,7 @@ class SearchPipelineTests(unittest.TestCase):
         job = {"title": "Senior Clinical Fellow in Gynaecological Oncology", "job_id": "4481577611"}
         for description, expected in (
             ("Grade: ST3\nEssential\nTwo years of experience", "matched"),
-            ("Essential\nSatisfactory ST5 ARCP by commencement of post", "rejected"),
+            ("Essential\nSatisfactory ST5 ARCP by commencement of post", "review"),
             ("", "review"),
         ):
             with self.subTest(description=description), patch.object(
@@ -334,9 +335,10 @@ class SearchPipelineTests(unittest.TestCase):
         report = "\n".join(messages.build_full_search_report_messages(
             accepted, other, [], datetime(2026, 10, 20, 16, tzinfo=timezone.utc), len(jobs), "last 6 hours",
         ))
-        self.assertIn("1 job found", report)
+        self.assertIn("2 jobs found", report)
         self.assertIn("CT1 Obstetrics", report)
-        for job in jobs[1:]:
+        self.assertIn("Senior Clinical Fellow in Gynaecological Oncology", report)
+        for job in jobs[2:]:
             self.assertNotIn(job["title"], report)
 
     def test_report_keeps_senior_og_and_excludes_anaesthesia(self):

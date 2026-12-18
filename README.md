@@ -9,7 +9,7 @@ within **0–5 years**. Both `gynaecology` and `gynecology` searches are include
 
 - Accept SHO and ST1–ST3 entry levels, including ST3+ and ranges starting at ST3.
   Doctor roles with clear O&G evidence are not rejected for containing “senior”.
-  Explicit ST4+ entry levels, consultants, Specialist Grade
+  Explicit ST4+ entry levels go to manual checking. Consultants, Specialist Grade
   and non-doctor roles are excluded.
 - ICU/intensive-care, orthodontics/dental and psychiatry posts are excluded
   when identified in the title, even when the hospital description mentions O&G.
@@ -29,7 +29,7 @@ within **0–5 years**. Both `gynaecology` and `gynecology` searches are include
   Mandatory higher-grade criteria, such as a satisfactory ST5 ARCP, override
   a lower grade in the title. Colleagues' grades and desirable criteria do not.
 - Read the advert description before checking experience. Explicit required
-  minima above five years are excluded; months and written numbers are recognised.
+  minima above five years go to manual checking; months and written numbers are recognised.
   Ranges use their lower bound, so a role accepting 3–7 years remains eligible.
 - Other O&G roles with missing/ambiguous grades or unspecified/only desirable
   experience stay in the job list for manual checking. An unavailable description
@@ -84,7 +84,7 @@ marks results seen, so use a separate cache if you want those results sent later
 - Searches/location: `SEARCHES` in `linkedin_scraper.py`. UK geo ID `101165590`
   covers England, Scotland, Wales and Northern Ireland; no city-radius filter.
 - Grade/experience rules: `job_filters.py`.
-- Posting window: `LINKEDIN_TIME_RANGE` (`r21600` = 6 hours; empty = all dates).
+- Posting window: `LINKEDIN_TIME_RANGE` (`r86400` = 24 hours; empty = all dates).
 - Alert wording: `messages.py`.
 - Schedule/environment: `.github/workflows/job-alert.yml`.
 

@@ -20,12 +20,18 @@ SEARCHES = {
             "clinical fellow obstetrics",
             "locally employed doctor obstetrics",
             "registrar obstetrics gynaecology",
+            "obstetrics",
+            "gynaecology",
+            "gynaecology doctor",
+            "maternity doctor",
+            "women's health doctor",
+            "fellow gynaecology",
         ],
     }
 }
 
-# Last six hours. Empty means all posting dates.
-TIME_RANGE = os.environ.get("LINKEDIN_TIME_RANGE", "r21600").strip()
+# Last 24 hours; the run cache skips jobs already seen. Empty means all posting dates.
+TIME_RANGE = os.environ.get("LINKEDIN_TIME_RANGE", "r86400").strip()
 
 LINKEDIN_PAGE_RETRIES = 8
 LINKEDIN_RETRY_DELAY_MS = 5000

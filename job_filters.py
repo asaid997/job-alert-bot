@@ -1,4 +1,4 @@
-"""Conservative O&G filters: SHO/ST1–ST3 and advertised experience of 0–5 years."""
+"""O&G filters: SHO/ST1–ST3 and 0–5 years match; higher grades/experience go to review."""
 
 import re
 
@@ -199,11 +199,13 @@ def assess_job(job, *, details_pending=False):
     # An explicit title grade takes priority over mentions of colleagues in the body.
     title_grades = [int(match.group(1)) for match in GRADE.finditer(title)]
     grades = title_grades or [int(match.group(1)) for match in GRADE.finditer(role_text)]
+    # Above-target grades/experience are flagged for review, not dropped.
+    over_target = None
     if grades and min(grades) > MAX_ST_GRADE:
-        return "rejected", "advertised starting grade is above ST3"
+        over_target = "advertised starting grade is above ST3"
     required_grades = required_grade_minima(description)
-    if required_grades and max(required_grades) > MAX_ST_GRADE:
-        return "rejected", "mandatory applicant grade is above ST3"
+    if not over_target and required_grades and max(required_grades) > MAX_ST_GRADE:
+        over_target = "mandatory applicant grade is above ST3"
     grades = grades or required_grades
     grade_known = bool(grades) or bool(JUNIOR_ROLE.search(title))
     # Generic doctor titles can be fetched, but must establish O&G before alerting.
@@ -213,6 +215,8 @@ def assess_job(job, *, details_pending=False):
         if has_loose_og_mention(description):
             return "review", "O&G mentioned in advert but not tied to this role; check specialty"
         return "rejected", "obstetrics/gynaecology specialty not confirmed for this role"
+    if over_target:
+        return "review", f"{over_target}; check suitability"
     # A range beginning at ST3 (ST3+, ST3–5, ST3–8) remains in scope.
     grade_reason = f"ST{min(grades)} entry level" if grades else "SHO/junior clinical fellow level"
     if not grade_known:
@@ -220,7 +224,7 @@ def assess_job(job, *, details_pending=False):
 
     experience_status, experience_reason = experience_requirement(description)
     if experience_status == "rejected":
-        return experience_status, experience_reason
+        return "review", f"{experience_reason}; check suitability"
     if not grade_known or experience_status == "review":
         return "review", f"{grade_reason}; {experience_reason}"
     return "matched", f"O&G; {grade_reason}; {experience_reason}"

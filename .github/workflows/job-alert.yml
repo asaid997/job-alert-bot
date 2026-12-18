@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 env:
-  LINKEDIN_TIME_RANGE: r21600  # Jobs posted in the last 6 hours
+  LINKEDIN_TIME_RANGE: r86400  # Jobs posted in the last 24 hours
 
 jobs:
   scrape-and-notify:
